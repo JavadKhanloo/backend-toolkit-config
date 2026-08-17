@@ -1,7 +1,14 @@
+from enum import StrEnum
 from functools import lru_cache
 
-from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Environment(StrEnum):
+    DEVELOPMENT = "development"
+    TESTING = "testing"
+    STAGING = "staging"
+    PRODUCTION = "production"
 
 
 class AppSettings(BaseSettings):
@@ -17,7 +24,7 @@ class AppSettings(BaseSettings):
     )
 
     app_name: str = "FastAPI Application"
-    environment: str = "development"
+    environment: Environment = Environment.DEVELOPMENT
     debug: bool = False
 
     host: str = "0.0.0.0"
@@ -26,9 +33,4 @@ class AppSettings(BaseSettings):
 
 @lru_cache
 def get_settings() -> AppSettings:
-    """
-    Return a cached application settings instance.
-
-    The settings are loaded only once during the application lifetime.
-    """
     return AppSettings()
