@@ -1,6 +1,7 @@
 from enum import StrEnum
 from functools import lru_cache
 
+from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,24 +12,52 @@ class Environment(StrEnum):
     PRODUCTION = "production"
 
 
-class AppSettings(BaseSettings):
-    """
-    Application-level configuration.
-    """
+class AppConfig(BaseModel):
+    name: str = "FastAPI Application"
+    environment: Environment = Environment.DEVELOPMENT
+    debug: bool = False
 
+
+class ServerConfig(BaseModel):
+    host: str = "0.0.0.0"
+    port: int = Field(default=8000, ge=1, le=65535)
+
+
+class DatabaseConfig(BaseModel):
+    url: str
+    pool_size: int = Field(default=5, ge=1)
+    max_overflow: int = Field(default=10, ge=0)
+    echo: bool = False
+
+
+class SecurityConfig(BaseModel):
+    jwt_secret: str
+    access_token_expire_minutes: int = Field(default=30, ge=1)
+
+
+class LoggingConfig(BaseModel):
+    level: str = "INFO"
+    json_logs: bool = False
+
+
+class AppSettings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
         case_sensitive=False,
+        env_nested_delimiter="__",
         extra="ignore",
     )
 
-    app_name: str = "FastAPI Application"
-    environment: Environment = Environment.DEVELOPMENT
-    debug: bool = False
+    app: AppConfig = AppConfig()
 
-    host: str = "0.0.0.0"
-    port: int = 8000
+    server: ServerConfig = ServerConfig()
+
+    database: DatabaseConfig
+
+    security: SecurityConfig
+
+    logging: LoggingConfig = LoggingConfig()
 
 
 @lru_cache
