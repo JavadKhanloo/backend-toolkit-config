@@ -1,9 +1,7 @@
-from pathlib import Path
-
 import pytest
 from pydantic import ValidationError
 
-from src.settings import AppSettings, Environment, get_settings
+from backend_toolkit_config import AppSettings, Environment, get_settings
 
 def test_default_app_config():
     settings = AppSettings(

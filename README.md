@@ -1,0 +1,133 @@
+# backend-toolkit-config
+
+Typed application settings for FastAPI backends. Values are loaded from environment variables and `.env` files with nested config groups (`app`, `server`, `database`, `security`, `logging`).
+
+## Requirements
+
+- Python 3.14+
+
+## Install from GitHub
+
+This package is not published on PyPI. Install it directly from the repository.
+
+**pip**
+
+```bash
+pip install git+https://github.com/JavadKhanloo/backend-toolkit-config.git
+```
+
+**uv**
+
+```bash
+uv add git+https://github.com/JavadKhanloo/backend-toolkit-config.git
+```
+
+A specific branch, tag, or commit:
+
+```bash
+pip install git+https://github.com/JavadKhanloo/backend-toolkit-config.git@master
+uv add git+https://github.com/JavadKhanloo/backend-toolkit-config.git@master
+```
+
+After install, import it as `backend_toolkit_config`:
+
+```python
+from backend_toolkit_config import AppSettings, get_settings
+```
+
+## Configuration
+
+Copy [`.env.example`](.env.example) to `.env` and fill in the required values. Nested settings use `__` as the delimiter.
+
+| Variable | Required | Default | Description |
+| --- | --- | --- | --- |
+| `APP__NAME` | no | `FastAPI Application` | Application name |
+| `APP__ENVIRONMENT` | no | `development` | `development`, `testing`, `staging`, or `production` |
+| `APP__DEBUG` | no | `false` | Debug mode |
+| `SERVER__HOST` | no | `0.0.0.0` | Bind host |
+| `SERVER__PORT` | no | `8000` | Bind port (`1`–`65535`) |
+| `DATABASE__URL` | **yes** | — | Database connection URL |
+| `DATABASE__POOL_SIZE` | no | `5` | Connection pool size (`>= 1`) |
+| `DATABASE__MAX_OVERFLOW` | no | `10` | Extra connections beyond the pool (`>= 0`) |
+| `DATABASE__ECHO` | no | `false` | Echo SQL statements |
+| `SECURITY__JWT_SECRET` | **yes** | — | JWT signing secret |
+| `SECURITY__ACCESS_TOKEN_EXPIRE_MINUTES` | no | `30` | Access token lifetime (`>= 1`) |
+| `LOGGING__LEVEL` | no | `INFO` | Log level |
+| `LOGGING__JSON_LOGS` | no | `false` | Emit logs as JSON |
+
+Environment variables override values from `.env`. Extra unknown variables are ignored.
+
+## FastAPI example
+
+Install this package in your FastAPI project, then inject settings with `Depends(get_settings)`. The cached `get_settings()` helper loads configuration once.
+
+```python
+from fastapi import Depends, FastAPI
+
+from backend_toolkit_config import AppSettings, get_settings
+
+settings = get_settings()
+
+app = FastAPI(
+    title=settings.app.name,
+    debug=settings.app.debug,
+)
+
+
+@app.get("/health")
+def health(settings: AppSettings = Depends(get_settings)) -> dict[str, object]:
+    return {
+        "status": "ok",
+        "name": settings.app.name,
+        "environment": settings.app.environment.value,
+        "debug": settings.app.debug,
+    }
+
+
+@app.get("/config")
+def read_public_config(
+    settings: AppSettings = Depends(get_settings),
+) -> dict[str, object]:
+    return {
+        "app": {
+            "name": settings.app.name,
+            "environment": settings.app.environment.value,
+        },
+        "server": {
+            "host": settings.server.host,
+            "port": settings.server.port,
+        },
+        "database": {
+            "pool_size": settings.database.pool_size,
+            "echo": settings.database.echo,
+        },
+        "logging": {
+            "level": settings.logging.level,
+            "json_logs": settings.logging.json_logs,
+        },
+    }
+```
+
+A runnable copy lives in [`examples/fastapi_app.py`](examples/fastapi_app.py).
+
+From this repository:
+
+```bash
+cp .env.example .env
+uv run --with fastapi --with "uvicorn[standard]" uvicorn examples.fastapi_app:app --reload
+```
+
+From another project, after installing the GitHub package and FastAPI:
+
+```bash
+uvicorn main:app --reload --host 0.0.0.0 --port 8000
+```
+
+`get_settings()` is cached. Call `get_settings.cache_clear()` in tests when environment variables change between cases.
+
+## Development
+
+```bash
+uv sync --group dev
+uv run pytest -v
+```
