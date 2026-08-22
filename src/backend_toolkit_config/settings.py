@@ -43,6 +43,12 @@ class AuthConfig(BaseModel):
     algorithms: str = "RS256"
     scope: str = "openid profile email"
     timeout: float = Field(default=10.0, ge=0)
+    admin_role: str = "admin"
+    admin_username: str | None = None
+    admin_password: str | None = None
+    admin_realm: str = "master"
+    admin_client_id: str | None = None
+    admin_client_secret: str | None = None
 
 
 class LoggingConfig(BaseModel):

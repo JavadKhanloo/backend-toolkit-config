@@ -51,6 +51,9 @@ def test_auth_config_defaults():
     assert settings.auth.verify_audience is False
     assert settings.auth.algorithms == "RS256"
     assert settings.auth.timeout == 10.0
+    assert settings.auth.admin_role == "admin"
+    assert settings.auth.admin_username is None
+    assert settings.auth.admin_realm == "master"
 
 
 def test_auth_config_from_nested_environment(monkeypatch):
@@ -61,6 +64,9 @@ def test_auth_config_from_nested_environment(monkeypatch):
     monkeypatch.setenv("AUTH__CLIENT_ID", "backend")
     monkeypatch.setenv("AUTH__CLIENT_SECRET", "backend-secret")
     monkeypatch.setenv("AUTH__VERIFY_AUDIENCE", "false")
+    monkeypatch.setenv("AUTH__ADMIN_USERNAME", "admin")
+    monkeypatch.setenv("AUTH__ADMIN_PASSWORD", "admin")
+    monkeypatch.setenv("AUTH__ADMIN_ROLE", "admin")
 
     settings = AppSettings()
 
@@ -69,6 +75,9 @@ def test_auth_config_from_nested_environment(monkeypatch):
     assert settings.auth.realm == "app"
     assert settings.auth.client_id == "backend"
     assert settings.auth.client_secret == "backend-secret"
+    assert settings.auth.admin_username == "admin"
+    assert settings.auth.admin_password == "admin"
+    assert settings.auth.admin_role == "admin"
 
 
 def test_nested_environment_variables(monkeypatch):

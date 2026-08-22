@@ -62,6 +62,12 @@ Copy [`.env.example`](.env.example) to `.env` and fill in the required values. N
 | `AUTH__ALGORITHMS` | no | `RS256` | Comma-separated JWT algorithms |
 | `AUTH__SCOPE` | no | `openid profile email` | Scopes requested on password login |
 | `AUTH__TIMEOUT` | no | `10` | HTTP timeout in seconds |
+| `AUTH__ADMIN_ROLE` | no | `admin` | Role required for user and role management |
+| `AUTH__ADMIN_USERNAME` | no | — | Master-realm admin used for user and role management |
+| `AUTH__ADMIN_PASSWORD` | no | — | Password for `AUTH__ADMIN_USERNAME` |
+| `AUTH__ADMIN_REALM` | no | `master` | Realm used with the admin username |
+| `AUTH__ADMIN_CLIENT_ID` | no | — | Client used for admin API tokens |
+| `AUTH__ADMIN_CLIENT_SECRET` | no | — | Secret for the admin client |
 | `LOGGING__LEVEL` | no | `INFO` | Log level |
 | `LOGGING__JSON_LOGS` | no | `false` | Emit logs as JSON |
 | `STORAGE__BACKEND` | no | `file` | Storage backend (`file` or `s3`) |
