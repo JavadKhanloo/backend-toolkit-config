@@ -1,6 +1,6 @@
 # backend-toolkit-config
 
-Typed application settings for FastAPI backends. Values are loaded from environment variables and `.env` files with nested config groups (`app`, `server`, `database`, `security`, `logging`, `storage`).
+Typed application settings for FastAPI backends. Values are loaded from environment variables and `.env` files with nested config groups (`app`, `server`, `database`, `auth`, `logging`, `storage`).
 
 ## Requirements
 
@@ -50,8 +50,18 @@ Copy [`.env.example`](.env.example) to `.env` and fill in the required values. N
 | `DATABASE__POOL_SIZE` | no | `5` | Connection pool size (`>= 1`) |
 | `DATABASE__MAX_OVERFLOW` | no | `10` | Extra connections beyond the pool (`>= 0`) |
 | `DATABASE__ECHO` | no | `false` | Echo SQL statements |
-| `SECURITY__JWT_SECRET` | **yes** | — | JWT signing secret |
-| `SECURITY__ACCESS_TOKEN_EXPIRE_MINUTES` | no | `30` | Access token lifetime (`>= 1`) |
+| `AUTH__BACKEND` | no | `keycloak` | Auth backend (`keycloak` or `memory`) |
+| `AUTH__SERVER_URL` | no | `http://localhost:8080` | Keycloak base URL for token and JWKS calls |
+| `AUTH__PUBLIC_URL` | no | — | Browser-facing Keycloak URL whose issuer is also accepted |
+| `AUTH__REALM` | no | `app` | Keycloak realm |
+| `AUTH__CLIENT_ID` | no | `backend` | OAuth2 client id |
+| `AUTH__CLIENT_SECRET` | no | — | OAuth2 client secret |
+| `AUTH__AUDIENCE` | no | — | Expected JWT audience |
+| `AUTH__ISSUER` | no | — | Override the expected JWT issuer |
+| `AUTH__VERIFY_AUDIENCE` | no | `false` | Verify the JWT `aud` claim |
+| `AUTH__ALGORITHMS` | no | `RS256` | Comma-separated JWT algorithms |
+| `AUTH__SCOPE` | no | `openid profile email` | Scopes requested on password login |
+| `AUTH__TIMEOUT` | no | `10` | HTTP timeout in seconds |
 | `LOGGING__LEVEL` | no | `INFO` | Log level |
 | `LOGGING__JSON_LOGS` | no | `false` | Emit logs as JSON |
 | `STORAGE__BACKEND` | no | `file` | Storage backend (`file` or `s3`) |
@@ -115,6 +125,11 @@ def read_public_config(
         "logging": {
             "level": settings.logging.level,
             "json_logs": settings.logging.json_logs,
+        },
+        "auth": {
+            "backend": settings.auth.backend,
+            "realm": settings.auth.realm,
+            "client_id": settings.auth.client_id,
         },
         "storage": {
             "backend": settings.storage.backend,

@@ -30,9 +30,19 @@ class DatabaseConfig(BaseModel):
     echo: bool = False
 
 
-class SecurityConfig(BaseModel):
-    jwt_secret: str
-    access_token_expire_minutes: int = Field(default=30, ge=1)
+class AuthConfig(BaseModel):
+    backend: str = "keycloak"
+    server_url: str = "http://localhost:8080"
+    public_url: str | None = None
+    realm: str = "app"
+    client_id: str = "backend"
+    client_secret: str | None = None
+    audience: str | None = None
+    issuer: str | None = None
+    verify_audience: bool = False
+    algorithms: str = "RS256"
+    scope: str = "openid profile email"
+    timeout: float = Field(default=10.0, ge=0)
 
 
 class LoggingConfig(BaseModel):
@@ -69,7 +79,7 @@ class AppSettings(BaseSettings):
 
     database: DatabaseConfig
 
-    security: SecurityConfig
+    auth: AuthConfig = AuthConfig()
 
     logging: LoggingConfig = LoggingConfig()
 

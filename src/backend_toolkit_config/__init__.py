@@ -1,10 +1,10 @@
 from .settings import (
     AppConfig,
     AppSettings,
+    AuthConfig,
     DatabaseConfig,
     Environment,
     LoggingConfig,
-    SecurityConfig,
     ServerConfig,
     StorageConfig,
     get_settings,
@@ -13,10 +13,10 @@ from .settings import (
 __all__ = [
     "AppConfig",
     "AppSettings",
+    "AuthConfig",
     "DatabaseConfig",
     "Environment",
     "LoggingConfig",
-    "SecurityConfig",
     "ServerConfig",
     "StorageConfig",
     "get_settings",

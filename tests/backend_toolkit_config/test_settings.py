@@ -3,98 +3,80 @@ from pydantic import ValidationError
 
 from backend_toolkit_config import AppSettings, Environment, get_settings
 
+
+def _settings(**kwargs) -> AppSettings:
+    kwargs.setdefault("database", {"url": "postgresql://localhost/test"})
+    return AppSettings(**kwargs)
+
+
 def test_default_app_config():
-    settings = AppSettings(
-        database={
-            "url": "postgresql://localhost/test",
-        },
-        security={
-            "jwt_secret": "test-secret",
-        },
-    )
+    settings = _settings()
 
     assert settings.app.name == "FastAPI Application"
     assert settings.app.environment == Environment.DEVELOPMENT
     assert settings.app.debug is False
 
+
 def test_server_config():
-    settings = AppSettings(
-        database={
-            "url": "postgresql://localhost/test",
-        },
-        security={
-            "jwt_secret": "test-secret",
-        },
-    )
+    settings = _settings()
 
     assert settings.server.host == "0.0.0.0"
-    assert settings.server.port == 8000   
-    
+    assert settings.server.port == 8000
+
 
 def test_database_config():
-    settings = AppSettings(
+    settings = _settings(
         database={
             "url": "postgresql://localhost/test",
             "pool_size": 20,
             "max_overflow": 30,
             "echo": True,
         },
-        security={
-            "jwt_secret": "test-secret",
-        },
     )
 
     assert settings.database.url == "postgresql://localhost/test"
     assert settings.database.pool_size == 20
     assert settings.database.max_overflow == 30
-    assert settings.database.echo is True     
+    assert settings.database.echo is True
 
 
-def test_security_config():
-    settings = AppSettings(
-        database={
-            "url": "postgresql://localhost/test",
-        },
-        security={
-            "jwt_secret": "super-secret",
-            "access_token_expire_minutes": 60,
-        },
-    )
+def test_auth_config_defaults():
+    settings = _settings()
 
-    assert settings.security.jwt_secret == "super-secret"
-    assert settings.security.access_token_expire_minutes == 60
+    assert settings.auth.backend == "keycloak"
+    assert settings.auth.server_url == "http://localhost:8080"
+    assert settings.auth.realm == "app"
+    assert settings.auth.client_id == "backend"
+    assert settings.auth.client_secret is None
+    assert settings.auth.verify_audience is False
+    assert settings.auth.algorithms == "RS256"
+    assert settings.auth.timeout == 10.0
+
+
+def test_auth_config_from_nested_environment(monkeypatch):
+    monkeypatch.setenv("DATABASE__URL", "postgresql://localhost/test")
+    monkeypatch.setenv("AUTH__SERVER_URL", "http://keycloak:8080")
+    monkeypatch.setenv("AUTH__PUBLIC_URL", "http://localhost:8080")
+    monkeypatch.setenv("AUTH__REALM", "app")
+    monkeypatch.setenv("AUTH__CLIENT_ID", "backend")
+    monkeypatch.setenv("AUTH__CLIENT_SECRET", "backend-secret")
+    monkeypatch.setenv("AUTH__VERIFY_AUDIENCE", "false")
+
+    settings = AppSettings()
+
+    assert settings.auth.server_url == "http://keycloak:8080"
+    assert settings.auth.public_url == "http://localhost:8080"
+    assert settings.auth.realm == "app"
+    assert settings.auth.client_id == "backend"
+    assert settings.auth.client_secret == "backend-secret"
 
 
 def test_nested_environment_variables(monkeypatch):
-    monkeypatch.setenv(
-        "DATABASE__URL",
-        "postgresql://localhost/test",
-    )
-
-    monkeypatch.setenv(
-        "DATABASE__POOL_SIZE",
-        "20",
-    )
-
-    monkeypatch.setenv(
-        "DATABASE__MAX_OVERFLOW",
-        "30",
-    )
-
-    monkeypatch.setenv(
-        "DATABASE__ECHO",
-        "true",
-    )
-
-    monkeypatch.setenv(
-        "SECURITY__JWT_SECRET",
-        "test-secret",
-    )
-
-    monkeypatch.setenv(
-        "SECURITY__ACCESS_TOKEN_EXPIRE_MINUTES",
-        "60",
-    )
+    monkeypatch.setenv("DATABASE__URL", "postgresql://localhost/test")
+    monkeypatch.setenv("DATABASE__POOL_SIZE", "20")
+    monkeypatch.setenv("DATABASE__MAX_OVERFLOW", "30")
+    monkeypatch.setenv("DATABASE__ECHO", "true")
+    monkeypatch.setenv("AUTH__CLIENT_SECRET", "test-secret")
 
     settings = AppSettings()
 
@@ -102,47 +84,21 @@ def test_nested_environment_variables(monkeypatch):
     assert settings.database.pool_size == 20
     assert settings.database.max_overflow == 30
     assert settings.database.echo is True
-
-    assert settings.security.jwt_secret == "test-secret"
-    assert settings.security.access_token_expire_minutes == 60
+    assert settings.auth.client_secret == "test-secret"
 
 
 def test_environment_from_environment_variable(monkeypatch):
-    monkeypatch.setenv(
-        "DATABASE__URL",
-        "postgresql://localhost/test",
-    )
-
-    monkeypatch.setenv(
-        "SECURITY__JWT_SECRET",
-        "test-secret",
-    )
-
-    monkeypatch.setenv(
-        "APP__ENVIRONMENT",
-        "production",
-    )
+    monkeypatch.setenv("DATABASE__URL", "postgresql://localhost/test")
+    monkeypatch.setenv("APP__ENVIRONMENT", "production")
 
     settings = AppSettings()
 
-    assert settings.app.environment == Environment.PRODUCTION   
+    assert settings.app.environment == Environment.PRODUCTION
 
 
 def test_invalid_environment(monkeypatch):
-    monkeypatch.setenv(
-        "DATABASE__URL",
-        "postgresql://localhost/test",
-    )
-
-    monkeypatch.setenv(
-        "SECURITY__JWT_SECRET",
-        "test-secret",
-    )
-
-    monkeypatch.setenv(
-        "APP__ENVIRONMENT",
-        "banana",
-    )
+    monkeypatch.setenv("DATABASE__URL", "postgresql://localhost/test")
+    monkeypatch.setenv("APP__ENVIRONMENT", "banana")
 
     with pytest.raises(ValidationError):
         AppSettings()
@@ -150,56 +106,27 @@ def test_invalid_environment(monkeypatch):
 
 def test_database_is_required():
     with pytest.raises(ValidationError):
-        AppSettings(
-            security={
-                "jwt_secret": "test-secret",
-            },
-        )                  
+        AppSettings()
 
 
 def test_invalid_port():
     with pytest.raises(ValidationError):
-        AppSettings(
-            server={
-                "port": 70000,
-            },
-            database={
-                "url": "postgresql://localhost/test",
-            },
-            security={
-                "jwt_secret": "test-secret",
-            },
-        )        
+        _settings(server={"port": 70000})
 
 
 def test_invalid_database_pool_size():
     with pytest.raises(ValidationError):
-        AppSettings(
+        _settings(
             database={
                 "url": "postgresql://localhost/test",
                 "pool_size": 0,
             },
-            security={
-                "jwt_secret": "test-secret",
-            },
-        )    
+        )
 
 
 def test_boolean_parsing(monkeypatch):
-    monkeypatch.setenv(
-        "DATABASE__URL",
-        "postgresql://localhost/test",
-    )
-
-    monkeypatch.setenv(
-        "DATABASE__ECHO",
-        "true",
-    )
-
-    monkeypatch.setenv(
-        "SECURITY__JWT_SECRET",
-        "test-secret",
-    )
+    monkeypatch.setenv("DATABASE__URL", "postgresql://localhost/test")
+    monkeypatch.setenv("DATABASE__ECHO", "true")
 
     settings = AppSettings()
 
@@ -207,14 +134,7 @@ def test_boolean_parsing(monkeypatch):
 
 
 def test_storage_config_defaults():
-    settings = AppSettings(
-        database={
-            "url": "postgresql://localhost/test",
-        },
-        security={
-            "jwt_secret": "test-secret",
-        },
-    )
+    settings = _settings()
 
     assert settings.storage.backend == "file"
     assert settings.storage.root == "./storage"
@@ -227,7 +147,6 @@ def test_storage_config_defaults():
 
 def test_storage_config_from_nested_environment(monkeypatch):
     monkeypatch.setenv("DATABASE__URL", "postgresql://localhost/test")
-    monkeypatch.setenv("SECURITY__JWT_SECRET", "test-secret")
     monkeypatch.setenv("STORAGE__BACKEND", "s3")
     monkeypatch.setenv("STORAGE__BUCKET", "uploads")
     monkeypatch.setenv("STORAGE__ENDPOINT_URL", "http://localhost:9000")
@@ -247,29 +166,16 @@ def test_storage_config_from_nested_environment(monkeypatch):
 
 def test_invalid_storage_presign_expires():
     with pytest.raises(ValidationError):
-        AppSettings(
-            database={
-                "url": "postgresql://localhost/test",
-            },
-            security={
-                "jwt_secret": "test-secret",
-            },
-            storage={
-                "presign_expires": 0,
-            },
-        )
+        _settings(storage={"presign_expires": 0})
+
+
+def test_invalid_auth_timeout():
+    with pytest.raises(ValidationError):
+        _settings(auth={"timeout": -1})
 
 
 def test_get_settings_is_cached(monkeypatch):
-    monkeypatch.setenv(
-        "DATABASE__URL",
-        "postgresql://localhost/test",
-    )
-
-    monkeypatch.setenv(
-        "SECURITY__JWT_SECRET",
-        "test-secret",
-    )
+    monkeypatch.setenv("DATABASE__URL", "postgresql://localhost/test")
 
     get_settings.cache_clear()
 
@@ -278,4 +184,4 @@ def test_get_settings_is_cached(monkeypatch):
 
     assert first is second
 
-    get_settings.cache_clear()              
+    get_settings.cache_clear()

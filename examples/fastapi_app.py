@@ -41,6 +41,11 @@ def read_public_config(
             "level": settings.logging.level,
             "json_logs": settings.logging.json_logs,
         },
+        "auth": {
+            "backend": settings.auth.backend,
+            "realm": settings.auth.realm,
+            "client_id": settings.auth.client_id,
+        },
         "storage": {
             "backend": settings.storage.backend,
             "bucket": settings.storage.bucket,
