@@ -149,6 +149,24 @@ def test_boolean_parsing(monkeypatch):
     assert settings.database.echo is True
 
 
+def test_pagination_config_defaults():
+    settings = _settings()
+
+    assert settings.page.default_page_size == 20
+    assert settings.page.max_page_size == 100
+
+
+def test_pagination_config_from_nested_environment(monkeypatch):
+    monkeypatch.setenv("DATABASE__URL", "postgresql://localhost/test")
+    monkeypatch.setenv("PAGE__DEFAULT_PAGE_SIZE", "15")
+    monkeypatch.setenv("PAGE__MAX_PAGE_SIZE", "40")
+
+    settings = AppSettings()
+
+    assert settings.page.default_page_size == 15
+    assert settings.page.max_page_size == 40
+
+
 def test_storage_config_defaults():
     settings = _settings()
 

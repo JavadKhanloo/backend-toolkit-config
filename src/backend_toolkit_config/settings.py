@@ -59,6 +59,11 @@ class LoggingConfig(BaseModel):
     json_logs: bool = False
 
 
+class PaginationConfig(BaseModel):
+    default_page_size: int = Field(default=20, ge=1)
+    max_page_size: int = Field(default=100, ge=1)
+
+
 class StorageConfig(BaseModel):
     backend: str = "file"
     root: str = "./storage"
@@ -93,6 +98,8 @@ class AppSettings(BaseSettings):
     logging: LoggingConfig = LoggingConfig()
 
     storage: StorageConfig = StorageConfig()
+
+    page: PaginationConfig = PaginationConfig()
 
 
 @lru_cache

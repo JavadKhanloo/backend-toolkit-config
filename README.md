@@ -1,6 +1,6 @@
 # backend-toolkit-config
 
-Typed application settings for FastAPI backends. Values are loaded from environment variables and `.env` files with nested config groups (`app`, `server`, `database`, `auth`, `logging`, `storage`).
+Typed application settings for FastAPI backends. Values are loaded from environment variables and `.env` files with nested config groups (`app`, `server`, `database`, `auth`, `logging`, `storage`, `page`).
 
 ## Requirements
 
@@ -84,6 +84,8 @@ Copy [`.env.example`](.env.example) to `.env` and fill in the required values. N
 | `STORAGE__PUBLIC_URL` | no | — | Public base URL for stored objects |
 | `STORAGE__PRESIGN_EXPIRES` | no | `3600` | Presigned URL lifetime in seconds |
 | `STORAGE__CREATE_BUCKET` | no | `false` | Create the S3 bucket on startup |
+| `PAGE__DEFAULT_PAGE_SIZE` | no | `20` | Default list page size |
+| `PAGE__MAX_PAGE_SIZE` | no | `100` | Maximum allowed page size |
 
 Environment variables override values from `.env`. Extra unknown variables are ignored.
 
