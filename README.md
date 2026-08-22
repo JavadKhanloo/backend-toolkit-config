@@ -1,6 +1,6 @@
 # backend-toolkit-config
 
-Typed application settings for FastAPI backends. Values are loaded from environment variables and `.env` files with nested config groups (`app`, `server`, `database`, `security`, `logging`).
+Typed application settings for FastAPI backends. Values are loaded from environment variables and `.env` files with nested config groups (`app`, `server`, `database`, `security`, `logging`, `storage`).
 
 ## Requirements
 
@@ -54,6 +54,17 @@ Copy [`.env.example`](.env.example) to `.env` and fill in the required values. N
 | `SECURITY__ACCESS_TOKEN_EXPIRE_MINUTES` | no | `30` | Access token lifetime (`>= 1`) |
 | `LOGGING__LEVEL` | no | `INFO` | Log level |
 | `LOGGING__JSON_LOGS` | no | `false` | Emit logs as JSON |
+| `STORAGE__BACKEND` | no | `file` | Storage backend (`file` or `s3`) |
+| `STORAGE__ROOT` | no | `./storage` | Local directory for the file backend |
+| `STORAGE__BUCKET` | no | `app` | S3 / MinIO bucket name |
+| `STORAGE__ENDPOINT_URL` | no | — | S3-compatible endpoint |
+| `STORAGE__ACCESS_KEY` | no | — | S3 / MinIO access key |
+| `STORAGE__SECRET_KEY` | no | — | S3 / MinIO secret key |
+| `STORAGE__REGION` | no | `us-east-1` | S3 region name |
+| `STORAGE__USE_SSL` | no | `false` | Use TLS when talking to S3 / MinIO |
+| `STORAGE__PUBLIC_URL` | no | — | Public base URL for stored objects |
+| `STORAGE__PRESIGN_EXPIRES` | no | `3600` | Presigned URL lifetime in seconds |
+| `STORAGE__CREATE_BUCKET` | no | `false` | Create the S3 bucket on startup |
 
 Environment variables override values from `.env`. Extra unknown variables are ignored.
 
@@ -104,6 +115,10 @@ def read_public_config(
         "logging": {
             "level": settings.logging.level,
             "json_logs": settings.logging.json_logs,
+        },
+        "storage": {
+            "backend": settings.storage.backend,
+            "bucket": settings.storage.bucket,
         },
     }
 ```

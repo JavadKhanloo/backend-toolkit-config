@@ -41,4 +41,8 @@ def read_public_config(
             "level": settings.logging.level,
             "json_logs": settings.logging.json_logs,
         },
+        "storage": {
+            "backend": settings.storage.backend,
+            "bucket": settings.storage.bucket,
+        },
     }

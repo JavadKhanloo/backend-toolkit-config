@@ -6,6 +6,7 @@ from .settings import (
     LoggingConfig,
     SecurityConfig,
     ServerConfig,
+    StorageConfig,
     get_settings,
 )
 
@@ -17,5 +18,6 @@ __all__ = [
     "LoggingConfig",
     "SecurityConfig",
     "ServerConfig",
+    "StorageConfig",
     "get_settings",
 ]

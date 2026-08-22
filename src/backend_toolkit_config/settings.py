@@ -40,6 +40,20 @@ class LoggingConfig(BaseModel):
     json_logs: bool = False
 
 
+class StorageConfig(BaseModel):
+    backend: str = "file"
+    root: str = "./storage"
+    bucket: str = "app"
+    endpoint_url: str | None = None
+    access_key: str | None = None
+    secret_key: str | None = None
+    region: str = "us-east-1"
+    use_ssl: bool = False
+    public_url: str | None = None
+    presign_expires: int = Field(default=3600, ge=1)
+    create_bucket: bool = False
+
+
 class AppSettings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -58,6 +72,8 @@ class AppSettings(BaseSettings):
     security: SecurityConfig
 
     logging: LoggingConfig = LoggingConfig()
+
+    storage: StorageConfig = StorageConfig()
 
 
 @lru_cache

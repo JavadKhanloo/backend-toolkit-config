@@ -206,6 +206,60 @@ def test_boolean_parsing(monkeypatch):
     assert settings.database.echo is True
 
 
+def test_storage_config_defaults():
+    settings = AppSettings(
+        database={
+            "url": "postgresql://localhost/test",
+        },
+        security={
+            "jwt_secret": "test-secret",
+        },
+    )
+
+    assert settings.storage.backend == "file"
+    assert settings.storage.root == "./storage"
+    assert settings.storage.bucket == "app"
+    assert settings.storage.endpoint_url is None
+    assert settings.storage.use_ssl is False
+    assert settings.storage.presign_expires == 3600
+    assert settings.storage.create_bucket is False
+
+
+def test_storage_config_from_nested_environment(monkeypatch):
+    monkeypatch.setenv("DATABASE__URL", "postgresql://localhost/test")
+    monkeypatch.setenv("SECURITY__JWT_SECRET", "test-secret")
+    monkeypatch.setenv("STORAGE__BACKEND", "s3")
+    monkeypatch.setenv("STORAGE__BUCKET", "uploads")
+    monkeypatch.setenv("STORAGE__ENDPOINT_URL", "http://localhost:9000")
+    monkeypatch.setenv("STORAGE__ACCESS_KEY", "minioadmin")
+    monkeypatch.setenv("STORAGE__SECRET_KEY", "minioadmin")
+    monkeypatch.setenv("STORAGE__CREATE_BUCKET", "true")
+
+    settings = AppSettings()
+
+    assert settings.storage.backend == "s3"
+    assert settings.storage.bucket == "uploads"
+    assert settings.storage.endpoint_url == "http://localhost:9000"
+    assert settings.storage.access_key == "minioadmin"
+    assert settings.storage.secret_key == "minioadmin"
+    assert settings.storage.create_bucket is True
+
+
+def test_invalid_storage_presign_expires():
+    with pytest.raises(ValidationError):
+        AppSettings(
+            database={
+                "url": "postgresql://localhost/test",
+            },
+            security={
+                "jwt_secret": "test-secret",
+            },
+            storage={
+                "presign_expires": 0,
+            },
+        )
+
+
 def test_get_settings_is_cached(monkeypatch):
     monkeypatch.setenv(
         "DATABASE__URL",
