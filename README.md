@@ -50,6 +50,9 @@ Copy [`.env.example`](.env.example) to `.env` and fill in the required values. N
 | `DATABASE__POOL_SIZE` | no | `5` | Connection pool size (`>= 1`) |
 | `DATABASE__MAX_OVERFLOW` | no | `10` | Extra connections beyond the pool (`>= 0`) |
 | `DATABASE__ECHO` | no | `false` | Echo SQL statements |
+| `DATABASE__MODELS` | no | `app.models` | Module imported before Alembic autogenerate |
+| `DATABASE__MIGRATIONS_DIR` | no | `alembic` | Alembic script directory |
+| `DATABASE__RUN_MIGRATIONS` | no | `false` | Apply `upgrade head` when the FastAPI app starts |
 | `AUTH__BACKEND` | no | `keycloak` | Auth backend (`keycloak` or `memory`) |
 | `AUTH__SERVER_URL` | no | `http://localhost:8080` | Keycloak base URL for token and JWKS calls |
 | `AUTH__PUBLIC_URL` | no | — | Browser-facing Keycloak URL whose issuer is also accepted |

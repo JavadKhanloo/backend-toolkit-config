@@ -28,6 +28,9 @@ class DatabaseConfig(BaseModel):
     pool_size: int = Field(default=5, ge=1)
     max_overflow: int = Field(default=10, ge=0)
     echo: bool = False
+    models: str = "app.models"
+    migrations_dir: str = "alembic"
+    run_migrations: bool = False
 
 
 class AuthConfig(BaseModel):

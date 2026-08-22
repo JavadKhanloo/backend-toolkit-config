@@ -38,6 +38,9 @@ def test_database_config():
     assert settings.database.pool_size == 20
     assert settings.database.max_overflow == 30
     assert settings.database.echo is True
+    assert settings.database.models == "app.models"
+    assert settings.database.migrations_dir == "alembic"
+    assert settings.database.run_migrations is False
 
 
 def test_auth_config_defaults():
@@ -85,6 +88,8 @@ def test_nested_environment_variables(monkeypatch):
     monkeypatch.setenv("DATABASE__POOL_SIZE", "20")
     monkeypatch.setenv("DATABASE__MAX_OVERFLOW", "30")
     monkeypatch.setenv("DATABASE__ECHO", "true")
+    monkeypatch.setenv("DATABASE__MODELS", "app.models")
+    monkeypatch.setenv("DATABASE__RUN_MIGRATIONS", "true")
     monkeypatch.setenv("AUTH__CLIENT_SECRET", "test-secret")
 
     settings = AppSettings()
@@ -93,6 +98,8 @@ def test_nested_environment_variables(monkeypatch):
     assert settings.database.pool_size == 20
     assert settings.database.max_overflow == 30
     assert settings.database.echo is True
+    assert settings.database.models == "app.models"
+    assert settings.database.run_migrations is True
     assert settings.auth.client_secret == "test-secret"
 
 
