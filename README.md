@@ -72,7 +72,12 @@ Copy [`.env.example`](.env.example) to `.env` and fill in the required values. N
 | `AUTH__ADMIN_CLIENT_ID` | no | — | Client used for admin API tokens |
 | `AUTH__ADMIN_CLIENT_SECRET` | no | — | Secret for the admin client |
 | `LOGGING__LEVEL` | no | `INFO` | Log level |
-| `LOGGING__JSON_LOGS` | no | `false` | Emit logs as JSON |
+| `LOGGING__ENVIRONMENT` | no | `development` | `development` (console) or `production` (JSON) |
+| `LOGGING__COLORS` | no | `true` | ANSI colors for development logs |
+| `LOGGING__CONSOLE` | no | `true` | Write logs to stdout |
+| `LOGGING__FILE` | no | — | Optional rotating log file |
+| `LOGGING__FILE_MAX_BYTES` | no | `10485760` | Rotate after this many bytes |
+| `LOGGING__FILE_BACKUP_COUNT` | no | `5` | Rotated files to keep |
 | `STORAGE__BACKEND` | no | `file` | Storage backend (`file` or `s3`) |
 | `STORAGE__ROOT` | no | `./storage` | Local directory for the file backend |
 | `STORAGE__BUCKET` | no | `app` | S3 / MinIO bucket name |
@@ -135,7 +140,9 @@ def read_public_config(
         },
         "logging": {
             "level": settings.logging.level,
-            "json_logs": settings.logging.json_logs,
+            "environment": settings.logging.environment,
+            "console": settings.logging.console,
+            "file": settings.logging.file,
         },
         "auth": {
             "backend": settings.auth.backend,

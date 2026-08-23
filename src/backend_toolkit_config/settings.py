@@ -1,5 +1,6 @@
 from enum import StrEnum
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -56,7 +57,12 @@ class AuthConfig(BaseModel):
 
 class LoggingConfig(BaseModel):
     level: str = "INFO"
-    json_logs: bool = False
+    environment: Literal["development", "production"] = "development"
+    colors: bool = True
+    console: bool = True
+    file: str | None = None
+    file_max_bytes: int = Field(default=10 * 1024 * 1024, ge=1)
+    file_backup_count: int = Field(default=5, ge=0)
 
 
 class PaginationConfig(BaseModel):

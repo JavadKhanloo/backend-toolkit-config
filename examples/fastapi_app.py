@@ -39,7 +39,9 @@ def read_public_config(
         },
         "logging": {
             "level": settings.logging.level,
-            "json_logs": settings.logging.json_logs,
+            "environment": settings.logging.environment,
+            "console": settings.logging.console,
+            "file": settings.logging.file,
         },
         "auth": {
             "backend": settings.auth.backend,

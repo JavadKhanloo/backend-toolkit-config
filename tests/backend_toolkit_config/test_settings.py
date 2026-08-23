@@ -149,6 +149,39 @@ def test_boolean_parsing(monkeypatch):
     assert settings.database.echo is True
 
 
+def test_logging_config_defaults():
+    settings = _settings()
+
+    assert settings.logging.level == "INFO"
+    assert settings.logging.environment == "development"
+    assert settings.logging.colors is True
+    assert settings.logging.console is True
+    assert settings.logging.file is None
+    assert settings.logging.file_max_bytes == 10 * 1024 * 1024
+    assert settings.logging.file_backup_count == 5
+
+
+def test_logging_config_from_nested_environment(monkeypatch):
+    monkeypatch.setenv("DATABASE__URL", "postgresql://localhost/test")
+    monkeypatch.setenv("LOGGING__LEVEL", "DEBUG")
+    monkeypatch.setenv("LOGGING__ENVIRONMENT", "production")
+    monkeypatch.setenv("LOGGING__COLORS", "false")
+    monkeypatch.setenv("LOGGING__CONSOLE", "true")
+    monkeypatch.setenv("LOGGING__FILE", "logs/app.log")
+    monkeypatch.setenv("LOGGING__FILE_MAX_BYTES", "2048")
+    monkeypatch.setenv("LOGGING__FILE_BACKUP_COUNT", "2")
+
+    settings = AppSettings()
+
+    assert settings.logging.level == "DEBUG"
+    assert settings.logging.environment == "production"
+    assert settings.logging.colors is False
+    assert settings.logging.console is True
+    assert settings.logging.file == "logs/app.log"
+    assert settings.logging.file_max_bytes == 2048
+    assert settings.logging.file_backup_count == 2
+
+
 def test_pagination_config_defaults():
     settings = _settings()
 
